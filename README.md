@@ -43,3 +43,24 @@ python choose_design.py --input synthetic_pilot.csv --section Synthetic-A --targ
 Supply an eligible, registered table with finite nonnegative integer target counts and coordinates, dark/light strata and site IDs. All candidate plans in this example use the same per-target eligibility frame. Both the error-minimising and detection-maximising designs are reported. A pilot frontier minimises contrast RMSE and summed spot footprint and maximises request-level dual recovery. Cost, physical extraction and actual library yield need separate measurements. Per-site footprint assumes non-overlapping circular sites; it excludes intervening tissue and is not the bounding envelope. Simulations condition on captured molecules.
 
 The MIT licence applies to original software. Data and image source terms are listed separately. See DATA_SOURCES.md for provenance and Worked_example.ipynb for a short example.
+
+## SpaBudget 0.2.0
+
+SpaBudget chooses sites from a two-region pilot under specified molecule and tissue budgets. The solver has its own version history alongside the original 0.5.0 toolkit. The [versioned release](https://github.com/liqiuwei807497519/spatial-sampling-budget/releases/tag/spabudget-v0.2.0) contains the tested wheel, source and checksums. The repository also carries the [source ZIP](SpaBudget-0.2.0-source.zip).
+
+Install the wheel and run the synthetic example:
+
+```sh
+python -m pip install https://github.com/liqiuwei807497519/spatial-sampling-budget/releases/download/spabudget-v0.2.0/spabudget-0.2.0-py3-none-any.whl
+spabudget demo
+```
+
+For the AnnData example or editable installation, unpack the source ZIP, enter the spabudget-0.2.0 directory, and run:
+
+```sh
+python -m pip install -e ".[anndata]"
+python examples/anndata_quickstart.py
+python -m unittest discover -s tests -v
+```
+
+The source includes synthetic pilot inputs, an offline browser planner, tests and the MIT licence.
