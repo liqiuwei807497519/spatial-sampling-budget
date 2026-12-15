@@ -1,3 +1,23 @@
+# SpaBudget 1.0.0
+
+Plan fixed-budget spatial RNA measurements with equal regional quotas. With a registered pilot, choose sites using a continuous delivery score and Frank–Wolfe optimization. For an unrelated pilot, retain the original spatial lists or adjust at most 24 of 192 positions. Transfer ranks are relative priorities, not absolute probabilities.
+
+[Source and tests](SpaBudget-1.0.0-source.zip) · [Installable wheel](spabudget-1.0.0-py3-none-any.whl) · [SHA-256](SpaBudget-1.0.0-SHA256.txt)
+
+For a quick check in a fresh Python 3.12 environment, run
+
+    python -m pip install https://raw.githubusercontent.com/liqiuwei807497519/spatial-sampling-budget/v1.0.0/spabudget-1.0.0-py3-none-any.whl
+    python -m spabudget demo --out demo
+
+For development, extract the source ZIP, enter the SpaBudget-1.0.0 folder and run
+
+    python -m pip install ".[test]"
+    python -m pytest -q
+
+The source ZIP contains the package, fitted parameters, synthetic example, input contract and MIT license. The program starts from processed arrays. No study images or target count matrices are included. The demo requires a new output directory. The earlier standalone toolkit and software releases are preserved below.
+
+---
+
 # Reproducible spatial sampling, version 0.5.0
 
 ## Human disc suspensions, from official files to both endpoints

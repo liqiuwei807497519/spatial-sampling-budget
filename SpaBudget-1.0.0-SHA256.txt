@@ -1,0 +1,2 @@
+f3fdfd265cf6573b675c504ef277df8feba2e1931b030650e87a514b89cba67d  SpaBudget-1.0.0-source.zip
+2c4c4de4c0ee343e1d32ba67a97748d96b363f1d88b152c8bfec1dc711dda312  spabudget-1.0.0-py3-none-any.whl
