@@ -1,68 +1,47 @@
-# SpaBudget 1.0.0
+# SpaBudget 1.1.0
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25217828.svg)](https://doi.org/10.5281/zenodo.25217828)
-[![License MIT](https://img.shields.io/badge/license-MIT-00776f)](https://github.com/liqiuwei807497519/spatial-sampling-budget/releases/tag/v1.0.0)
-[![Python 3.12 tested](https://img.shields.io/badge/tested-Python%203.12-29568c)](#quick-start)
-[![Release tests 9 passed](https://img.shields.io/badge/release%20tests-9%20passed-00776f)](#reproduce-the-release-check)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25290712.svg)](https://doi.org/10.5281/zenodo.25290712) [![MIT License](https://img.shields.io/badge/license-MIT-00776f)](LICENSE)
 
-**Choose where to measure two RNA targets under a fixed molecule budget.** SpaBudget allocates an equal number of sites to each of two regions. It considers whether all selected sites can supply the requested depth, whether both targets will be detected in the pooled assay, and how accurately the sample will represent the regional contrast.
+Plan two-region spatial RNA measurements under fixed molecular budgets. Select individual sites or whole windows using a registered pilot. Use local repair to update existing spatial lists with an unrelated pilot.
 
-[Release](https://github.com/liqiuwei807497519/spatial-sampling-budget/releases/tag/v1.0.0) · [Standalone source and tests](SpaBudget-1.0.0-source.zip) · [Python wheel](spabudget-1.0.0-py3-none-any.whl) · [SHA-256](SpaBudget-1.0.0-SHA256.txt) · [Permanent archive](https://doi.org/10.5281/zenodo.25217828)
+[Release](https://github.com/liqiuwei807497519/spatial-sampling-budget/releases/tag/v1.1.0) · [Standalone source and tests](SpaBudget-1.1.0-source.zip) · [Wheel](spabudget-1.1.0-py3-none-any.whl) · [SHA-256](SpaBudget-1.1.0-SHA256.txt) · [Archive](https://doi.org/10.5281/zenodo.25290712)
 
-![Two study examples. The registered paired algorithm passed 6,732 breast orders in retrospective replay. Renal repair gained 96 depth-first and 148 rare-first passes over rank. The worst two-specimen omissions gave minus 33 and plus 56, respectively.](SpaBudget-1.0.0-overview.png)
-
-The maps show computed positions and region labels based on [Bordet ST TNBC](https://doi.org/10.5281/zenodo.14204217) and [renal cell carcinoma GSE175540](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE175540). The breast result is retrospective. The renal result depends on the schedule and the specimens included.
-
-## Quick start
-
-Install the pinned wheel in a fresh Python 3.12 environment.
+## Install
 
 ```bash
-python -m pip install https://raw.githubusercontent.com/liqiuwei807497519/spatial-sampling-budget/v1.0.0/spabudget-1.0.0-py3-none-any.whl
+python -m pip install https://raw.githubusercontent.com/liqiuwei807497519/spatial-sampling-budget/v1.1.0/spabudget-1.1.0-py3-none-any.whl
 python -m spabudget demo --out demo
 ```
 
-Use a new output directory. This offline demo uses synthetic inputs. The ten-line example below runs both modes.
+The offline demo uses synthetic data. To run the tests, extract the source package, change to its directory and run `python -m pip install ".[test]"` followed by `python -m pytest -q`.
+
+## Optimize complete windows
+
+Use `design_windows` when each acquisition selects a pair of available test sites, one in each region. The caller supplies the eligible disjoint pairs. The function optimizes a joint weight per window using Frank–Wolfe and rounds complete windows with equal-spaced systematic phases.
 
 ```python
+import numpy as np
+from spabudget import design_windows
 from spabudget.example import example
-from spabudget.paired import paired
-from spabudget.transfer import transfer
-job, frame, pilots = example()
-orders, positions = paired(job)
-edits, lists, scores = transfer(frame, pilots)
-print(orders[["n", "k", "umi", "possible"]])
-print(positions.groupby(["start", "region"]).size().head())
-print({pilot: meta["replaced"] for pilot, meta in edits.items()})
-print(scores[["pilot", "method", "arm", "risk_rank"]].head())
+from spabudget.paired import prepare
+
+job = example()[0]
+prior = prepare(job, np.array([[0, 12], [1, 3]]))
+regions = job["target_region"][prior["active"]]
+tiles = np.column_stack([np.flatnonzero(regions == g)[:24] for g in (0, 1)])
+plan = design_windows(prior, tiles, n=12, k=500, section="demo")
+assert plan["positions"].shape == (64, 2, 12)
+print(plan["fractional_gap"])
 ```
 
-## Choose a mode
+The example pairs synthetic sites to illustrate the indexing convention. Define windows from assay geometry before using real inputs. Each row in `tiles` gives two zero-based offsets into `prior["active"]`. Set `n` to the total number of test sites and `k` to the molecules per site. The default settings use 32 steps and 64 alternative starts. Use `indices` for a subset of prepared gene pairs. The same section identifier gives the same phases for a fixed budget.
 
-| Input available before the assay | Method | Output |
-| --- | --- | --- |
-| Registered pilot and target sections | Frank–Wolfe optimization of continuous inclusion weights | 64 alternative layouts per order and a fractional optimality gap |
-| Target image features and unrelated pilot projections | Spatially balanced lists with at most 24 local changes per 192 slots | Ranked positions, comparator lists and relative risk within each pilot, schedule and menu |
+`positions` indexes the active pool and `target_rows` indexes the original target arrays. Their axes are start, gene pair and site. Consecutive pairs of sites form intact windows. The remaining outputs are fractional window weights, objective values, fractional gaps and maximum marginal rounding discrepancies. The gap bounds the remaining fractional objective gain. Measured outcomes depend on how well the pilot transfers. The study-specific high-resolution adapter is provided separately from the registered-section example.
 
-The package accepts prepared numeric arrays. See the standalone source README and example.py for schemas. Keep target counts out of the planning inputs. A fractional bound applies to the optimization objective. It cannot guarantee delivery in a future assay. Transfer ranks do not give calibrated absolute probabilities. The release does not import raw Visium HD or Xenium files.
 
-## Reproduce the release check
+## Earlier versions
 
-Extract **SpaBudget-1.0.0-source.zip**, enter the extracted directory and run
-
-```bash
-python -m pip install ".[test]"
-python -m pytest -q
-```
-
-Recorded release check on Python 3.12
-
-```text
-.........                                                                [100%]
-9 passed in 1.56s
-```
-
-This is a recorded installation check. The badge reports that run. For the exact version used in the study, cite [Li et al., SpaBudget 1.0.0, Zenodo](https://doi.org/10.5281/zenodo.25217828). The software is distributed under MIT. Third-party datasets have their own terms.
+[Version 1.0.0](https://github.com/liqiuwei807497519/spatial-sampling-budget/releases/tag/v1.0.0) · [Zenodo archive](https://doi.org/10.5281/zenodo.25217828)
 
 <details>
 <summary>Earlier repository tools and previous installation examples</summary>

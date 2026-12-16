@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "Please cite this software version when reproducing the sampling comparisons."
-title: "Spatial sampling under fixed molecular budgets"
+title: "SpaBudget: pilot-guided spatial RNA sampling under molecular and tissue budgets"
 type: software
-version: "0.5.0"
+version: "1.1.0"
 license: MIT
 authors:
   - family-names: Li
@@ -15,3 +15,6 @@ authors:
     given-names: Renjie
   - family-names: Shen
     given-names: Cailiang
+
+doi: "10.5281/zenodo.25290712"
+repository-code: "https://github.com/liqiuwei807497519/spatial-sampling-budget"
